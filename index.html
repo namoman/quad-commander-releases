@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuadCommander — 초고속 4분할 윈도우 파일 관리자</title>
+  <meta name="description" content="Directory Opus의 속도, Q-Dir의 4분할 시야, NexusFile의 키보드 조작성을 결합한 차세대 초경량 Windows 파일 관리자." />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            cyanAccent: '#38bdf8',
+            emeraldAccent: '#10b981',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .glass {
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 50%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-[#090D14] text-[#E2E8F0] antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-50 glass border-b border-white/10 px-4 lg:px-8 py-3.5 transition-colors">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-cyanAccent flex items-center justify-center shadow-lg shadow-brand-500/20 text-white font-bold text-lg">
+          Q
+        </div>
+        <div>
+          <span class="text-lg font-extrabold tracking-tight text-white flex items-center gap-1.5">
+            QuadCommander
+            <span id="landing-version-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono font-medium border border-cyan-500/30">v0.2.3</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#overview" class="hover:text-white transition-colors">개요</a>
+        <a href="#screenshot" class="hover:text-white transition-colors">화면 보기</a>
+        <a href="#features" class="hover:text-white transition-colors">주요 기능</a>
+        <a href="#themes" class="hover:text-white transition-colors">8종 멀티 테마</a>
+        <a href="#menus" class="hover:text-white transition-colors">메뉴 & 단축키</a>
+        <a href="#benchmark" class="hover:text-white transition-colors">성능 비교</a>
+        <a href="#specs" class="hover:text-white transition-colors">기술 스펙</a>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-3">
+        <a href="https://qc.namo.page" target="_blank" rel="noreferrer" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-all">
+          <i data-lucide="globe" class="w-4 h-4 text-cyan-400"></i>
+          <span>공식 사이트</span>
+        </a>
+        <a href="https://github.com/namoman/quad-commander" target="_blank" rel="noreferrer" class="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-all shadow-sm">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          <span>GitHub</span>
+        </a>
+        <a id="landing-header-download" href="https://github.com/namoman/quad-commander-releases/releases/latest" target="_blank" rel="noreferrer" class="flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white transition-all shadow-md shadow-cyan-500/20">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>다운로드</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="overview" class="relative pt-20 pb-16 lg:pt-28 lg:pb-24 overflow-hidden">
+    <!-- Glow Background Effects -->
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-tr from-brand-600/25 to-cyan-500/20 blur-[130px] rounded-full pointer-events-none"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center relative z-10">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-semibold mb-6">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span id="landing-hero-version">Windows 11 탐색기의 한계를 부수다 · v0.2.3 최신 릴리즈</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.15] mb-6">
+        압도적인 속도의 네이티브 엔진,<br />
+        <span class="gradient-text">2×2 4분할 윈도우 파일 관리자</span>
+      </h1>
+
+      <p class="max-w-3xl mx-auto text-base sm:text-lg text-slate-300 leading-relaxed mb-10">
+        <strong>Directory Opus</strong>의 네이티브 속도, <strong>Q-Dir</strong>의 4분할 시야, <strong>NexusFile</strong>의 키보드 감각을 하나로.<br class="hidden sm:inline" />
+        수십만 개 파일도 0ms급 즉시 로딩, 부드러운 60FPS 가상 스크롤, 8종 멀티 테마와 <strong>Tailscale 1-Click 원격 탐색</strong>까지 완벽 지원합니다.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 mb-14" id="download">
+        <a id="landing-download-setup" href="https://github.com/namoman/quad-commander-releases/releases/latest" target="_blank" rel="noreferrer" class="flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-xl shadow-blue-600/30 hover:scale-[1.02] active:scale-[0.98] transition-all">
+          <i data-lucide="download" class="w-5 h-5"></i>
+          <span id="landing-setup-label">QuadCommander v0.2.3 설치형 다운로드</span>
+        </a>
+        <a id="landing-download-portable" href="https://github.com/namoman/quad-commander-releases/releases/latest" target="_blank" rel="noreferrer" class="flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-white font-semibold text-sm hover:scale-[1.02] active:scale-[0.98] transition-all">
+          <i data-lucide="archive" class="w-5 h-5 text-cyan-400"></i>
+          <span id="landing-portable-label">단일 실행 포터블 (13MB)</span>
+        </a>
+      </div>
+
+      <!-- Feature Pill Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-300">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+          <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+          <span>체감 지연 0ms Rust Win32 I/O</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+          <i data-lucide="grid-2x2" class="w-4 h-4 text-cyan-400"></i>
+          <span>2×2 4분할 멀티 탭 독립 패널</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+          <i data-lucide="palette" class="w-4 h-4 text-purple-400"></i>
+          <span>8종 멀티 테마 (M-dir, Win11 등)</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+          <i data-lucide="network" class="w-4 h-4 text-blue-400"></i>
+          <span>Tailscale 1-Click UNC 연동</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+          <i data-lucide="keyboard" class="w-4 h-4 text-emerald-400"></i>
+          <span>Space 다중 선택 & F1-F12 키바</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREENSHOT PREVIEW SECTION ==================== -->
+  <section id="screenshot" class="py-12 bg-slate-950/60 border-y border-white/5 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      
+      <!-- Tab Controller -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+            <span>실제 고해상도 실행 화면 (1600×1280)</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">다크 모드와 라이트 모드 간 원클릭으로 테마 렌더링을 직접 확인하세요.</p>
+        </div>
+
+        <div class="flex items-center p-1 rounded-xl bg-slate-900 border border-white/10">
+          <button id="btn-theme-dark" onclick="switchTheme('dark')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-brand-600 text-white shadow-sm">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+            <span>다크 테마 (Dark Slate)</span>
+          </button>
+          <button id="btn-theme-light" onclick="switchTheme('light')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+            <span>라이트 테마 (Pure White)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Image Display Frame -->
+      <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-black/50 group">
+        <!-- Window Mockup Bar -->
+        <div class="h-9 px-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between text-xs text-slate-400 font-mono">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-red-500/80 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-yellow-500/80 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-green-500/80 inline-block"></span>
+            <span id="preview-title" class="ml-2 font-sans font-medium text-slate-300">QuadCommander v2.4.0-pro — [4-Split Multi-Workspace Active]</span>
+          </div>
+          <div class="hidden sm:flex items-center gap-3 text-[11px]">
+            <span class="text-cyan-400">QuadCore 엔진 준비됨</span>
+            <span>452 MB/s 전송 중</span>
+          </div>
+        </div>
+
+        <!-- Image Element -->
+        <div class="relative w-full aspect-[16/10] max-h-[750px] bg-slate-900 flex items-center justify-center overflow-hidden">
+          <img 
+            id="screenshot-img" 
+            src="ref/4_2/screen.png" 
+            alt="QuadCommander 실행 화면" 
+            class="w-full h-full object-contain transition-opacity duration-300"
+          />
+        </div>
+
+        <!-- Bottom Overlay Details -->
+        <div class="px-5 py-3 bg-slate-900/90 border-t border-white/10 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
+          <div class="flex items-center gap-4">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> 패널 #1: 소스 폴더 (인라인 필터 *.tsx)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> 패널 #2: F5/F6 대상 드롭존 (지금 복사)</span>
+          </div>
+          <a href="ref/4_2/screen.png" id="fullscreen-link" target="_blank" class="hover:text-cyan-400 font-medium inline-flex items-center gap-1">
+            <span>원본 해상도로 확대 보기</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 8 MULTI-THEME ENGINE ==================== -->
+  <section id="themes" class="py-20 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <h2 class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Multi-Theme Engine</h2>
+        <p class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          취향과 감성을 만족시키는 8종 멀티 테마
+        </p>
+        <p class="text-sm text-slate-400 mt-2">상단 메뉴바 <code class="text-cyan-300 text-xs font-mono">보기(W) → 스킨 / 테마</code> 또는 툴바 버튼으로 즉시 전환됩니다.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-cyan-500/40 transition-all">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-cyan-400 mb-3 font-bold text-xs">01</div>
+          <h4 class="text-base font-bold text-white mb-1">Dark Slate (기본)</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">모던하고 눈이 편안한 딥 슬레이트 다크 테마</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-cyan-500/40 transition-all">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-amber-400 mb-3 font-bold text-xs">02</div>
+          <h4 class="text-base font-bold text-white mb-1">Pure White</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">밝고 명확한 가독성의 클래식 오피스 라이트 테마</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-cyan-500/40 transition-all">
+          <div class="w-8 h-8 rounded-lg bg-black border border-slate-800 flex items-center justify-center text-white mb-3 font-bold text-xs">03</div>
+          <h4 class="text-base font-bold text-white mb-1">Pure OLED Black</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">완전 블랙(#000000) 기반의 최고 명암비 OLED 전용 테마</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-cyan-500/40 transition-all">
+          <div class="w-8 h-8 rounded-lg bg-red-950/60 border border-red-500/30 flex items-center justify-center text-red-400 mb-3 font-bold text-xs">04</div>
+          <h4 class="text-base font-bold text-white mb-1">M-dir 스타일 (DOS)</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">국산 전설 Mdir 스타일! 레드 커서바, [폴더] 태그, 둥근모 폰트</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-cyan-500/40 transition-all">
+          <div class="w-8 h-8 rounded-lg bg-blue-950/60 border border-blue-500/30 flex items-center justify-center text-cyan-400 mb-3 font-bold text-xs">05</div>
+          <h4 class="text-base font-bold text-white mb-1">Norton Commander</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">클래식 DOS 딥 블루 & 시안 팔레트와 하단 기능키 바</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-cyan-500/40 transition-all">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-blue-400 mb-3 font-bold text-xs">06</div>
+          <h4 class="text-base font-bold text-white mb-1">Windows 11 Mica</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">플루언트 라운드 탭, 부드러운 미카 톤 & 앰버 폴더 아이콘</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-cyan-500/40 transition-all">
+          <div class="w-8 h-8 rounded-lg bg-slate-700 border border-slate-600 flex items-center justify-center text-slate-200 mb-3 font-bold text-xs">07</div>
+          <h4 class="text-base font-bold text-white mb-1">Windows 98 Retro</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">클래식 회색 3D 베벨 입체 버튼과 네이비 활성 타이틀 바</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-cyan-500/40 transition-all">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-sky-400 mb-3 font-bold text-xs">08</div>
+          <h4 class="text-base font-bold text-white mb-1">macOS Finder Modern</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">스카이블루 폴더와 라운드 필 UI를 적용한 모던 스타일</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6 CORE FEATURES ==================== -->
+  <section id="features" class="py-20 lg:py-24 bg-slate-950/40 border-t border-white/5 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Key Advantages</h2>
+        <p class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          작업 효율을 극대화하는 핵심 기능
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Feature 1 -->
+        <div class="p-7 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-cyan-500/40 transition-all group">
+          <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+            <i data-lucide="grid-2x2" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2.5">2×2 4분할 가변 워크스페이스</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            4개의 폴더를 한 화면에서 독립 멀티 탭과 함께 동시 탐색. 십자 핸들 드래그로 4분할 비율을 자유롭게 조절하고 더블클릭 시 50:50 정렬.
+          </p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="p-7 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-cyan-500/40 transition-all group">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+            <i data-lucide="zap" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2.5">0ms 지연 Rust Win32 네이티브 I/O</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            무거운 윈도우 셸 컨트롤을 우회하고 <code class="text-amber-300 font-mono text-xs">FindFirstFileExW</code>를 직접 호출. 10만 개 대용량 폴더도 멈춤 없이 60FPS 스크롤.
+          </p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="p-7 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-cyan-500/40 transition-all group">
+          <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+            <i data-lucide="network" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2.5">Tailscale 네트워크 1-Click UNC</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            사이드바에서 연결된 Tailscale PC/서버 목록을 실시간 감지. 원클릭으로 <code class="text-blue-300 font-mono text-xs">\\기기명</code> 공유 폴더에 접속하여 로컬처럼 전송.
+          </p>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="p-7 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-cyan-500/40 transition-all group">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+            <i data-lucide="git-compare" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2.5">실시간 폴더 내용 양방향 비교</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-xs font-mono text-emerald-300">Ctrl+Alt+C</kbd>로 두 패널 간 고유 파일(녹색), 크기/날짜 상이(노란색), 동일 파일(회색)을 1초 만에 식별.
+          </p>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="p-7 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-cyan-500/40 transition-all group">
+          <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+            <i data-lucide="file-text" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2.5">HWP/HWPX 오프라인 인스펙터</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-xs font-mono text-indigo-300">Alt+P</kbd> 미리보기 창에서 한글 문서(HWP/HWPX), 마크다운, Hex 바이트, 미디어를 별도 오피스 없이 즉시 열람.
+          </p>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="p-7 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-cyan-500/40 transition-all group">
+          <div class="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+            <i data-lucide="hard-drive-download" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2.5">물리 디스크 인지형 전송 큐</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            대용량 복사 시 I/O 병목을 막는 비동기 작업 큐. 초당 전송 속도(MB/s) 실시간 모니터링, 일시정지/재개, 지능형 충돌 해결 제공.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DESKTOP MENU & SHORTCUTS ==================== -->
+  <section id="menus" class="py-16 bg-slate-950/60 border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <h2 class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Desktop Menus</h2>
+        <p class="text-3xl font-extrabold text-white tracking-tight">
+          8대 데스크톱 메뉴 & 단축키 시스템
+        </p>
+        <p class="text-sm text-slate-400 mt-2">정통 윈도우 스타일의 완벽한 키보드 내비게이션을 지원합니다.</p>
+      </div>
+
+      <!-- Interactive Menu Selector -->
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-8" id="menu-tabs">
+        <button onclick="selectMenu('file')" id="mbtn-file" class="menu-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white">파일 (F)</button>
+        <button onclick="selectMenu('edit')" id="mbtn-edit" class="menu-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-white/10">편집 (E)</button>
+        <button onclick="selectMenu('view')" id="mbtn-view" class="menu-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-white/10">보기 (W)</button>
+        <button onclick="selectMenu('system')" id="mbtn-system" class="menu-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-white/10">시스템 (S)</button>
+        <button onclick="selectMenu('archive')" id="mbtn-archive" class="menu-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-white/10">압축 (A)</button>
+        <button onclick="selectMenu('network')" id="mbtn-network" class="menu-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-white/10">네트워크 (N)</button>
+        <button onclick="selectMenu('tools')" id="mbtn-tools" class="menu-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-white/10">도구 (T)</button>
+        <button onclick="selectMenu('help')" id="mbtn-help" class="menu-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-white/10">도움말 (H)</button>
+      </div>
+
+      <!-- Menu Content Box -->
+      <div id="menu-content" class="p-6 sm:p-8 rounded-2xl bg-slate-900 border border-white/10 max-w-4xl mx-auto">
+        <!-- Content will be injected dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BENCHMARK COMPARISON ==================== -->
+  <section id="benchmark" class="py-20 relative">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <h2 class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Benchmark</h2>
+        <p class="text-3xl font-extrabold text-white tracking-tight">
+          왜 QuadCommander인가?
+        </p>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-white/10 bg-slate-900/60 shadow-xl">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-900/90 border-b border-white/10 text-xs font-bold text-slate-300 uppercase tracking-wider">
+            <tr>
+              <th class="py-4 px-6">기능 및 성능 지표</th>
+              <th class="py-4 px-5 text-slate-400">Windows 탐색기</th>
+              <th class="py-4 px-5 text-slate-400">Q-Dir</th>
+              <th class="py-4 px-5 text-slate-400">Directory Opus</th>
+              <th class="py-4 px-6 text-cyan-400 bg-cyan-950/30">QuadCommander</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/5 text-slate-300">
+            <tr>
+              <td class="py-4 px-6 font-semibold text-white">기본 화면 분할</td>
+              <td class="py-4 px-5 text-slate-400">단일 창</td>
+              <td class="py-4 px-5">4분할</td>
+              <td class="py-4 px-5">2분할</td>
+              <td class="py-4 px-6 font-bold text-cyan-300 bg-cyan-950/20">2×2 4분할 (1~4 전환)</td>
+            </tr>
+            <tr>
+              <td class="py-4 px-6 font-semibold text-white">10만 개 대용량 폴더 로딩</td>
+              <td class="py-4 px-5 text-red-400">셸 멈춤 / 지연</td>
+              <td class="py-4 px-5 text-red-400">프리징 발생</td>
+              <td class="py-4 px-5 text-emerald-400">즉시 로딩</td>
+              <td class="py-4 px-6 font-bold text-emerald-400 bg-cyan-950/20">0ms 즉시 로딩 (Win32 API)</td>
+            </tr>
+            <tr>
+              <td class="py-4 px-6 font-semibold text-white">가상 스크롤 반응성</td>
+              <td class="py-4 px-5 text-slate-400">버벅임</td>
+              <td class="py-4 px-5 text-slate-400">끊김</td>
+              <td class="py-4 px-5 text-emerald-400">우수</td>
+              <td class="py-4 px-6 font-bold text-cyan-300 bg-cyan-950/20">60FPS 가상화 렌더링</td>
+            </tr>
+            <tr>
+              <td class="py-4 px-6 font-semibold text-white">테마 지원</td>
+              <td class="py-4 px-5 text-slate-400">기본 다크/라이트</td>
+              <td class="py-4 px-5 text-slate-400">기본 색상</td>
+              <td class="py-4 px-5 text-slate-400">커스텀 스킨</td>
+              <td class="py-4 px-6 font-bold text-purple-300 bg-cyan-950/20">8종 멀티 테마 (DOS Mdir 포함)</td>
+            </tr>
+            <tr>
+              <td class="py-4 px-6 font-semibold text-white">Tailscale 1-Click UNC</td>
+              <td class="py-4 px-5 text-slate-500">미지원</td>
+              <td class="py-4 px-5 text-slate-500">미지원</td>
+              <td class="py-4 px-5 text-slate-500">수동 설정</td>
+              <td class="py-4 px-6 font-bold text-cyan-300 bg-cyan-950/20">실시간 감지 & 원클릭</td>
+            </tr>
+            <tr>
+              <td class="py-4 px-6 font-semibold text-white">HWP/HWPX 오프라인 뷰어</td>
+              <td class="py-4 px-5 text-slate-500">미지원</td>
+              <td class="py-4 px-5 text-slate-500">미지원</td>
+              <td class="py-4 px-5 text-slate-500">플러그인 필요</td>
+              <td class="py-4 px-6 font-bold text-cyan-300 bg-cyan-950/20">기본 내장 오프라인 파서</td>
+            </tr>
+            <tr>
+              <td class="py-4 px-6 font-semibold text-white">폴더 내용 비교 (신규/상이)</td>
+              <td class="py-4 px-5 text-slate-500">별도 툴 필요</td>
+              <td class="py-4 px-5 text-slate-500">미지원</td>
+              <td class="py-4 px-5 text-emerald-400">유료 기능</td>
+              <td class="py-4 px-6 font-bold text-cyan-300 bg-cyan-950/20">기본 내장 (Ctrl+Alt+C)</td>
+            </tr>
+            <tr>
+              <td class="py-4 px-6 font-semibold text-white">설치 크기 및 포터블</td>
+              <td class="py-4 px-5">OS 내장</td>
+              <td class="py-4 px-5 text-emerald-400">경량 포터블</td>
+              <td class="py-4 px-5 text-slate-400">대용량 패키지</td>
+              <td class="py-4 px-6 font-bold text-cyan-300 bg-cyan-950/20">10MB 단일 포터블</td>
+            </tr>
+            <tr>
+              <td class="py-4 px-6 font-semibold text-white">라이선스 & 가격</td>
+              <td class="py-4 px-5">무료</td>
+              <td class="py-4 px-5">프리웨어</td>
+              <td class="py-4 px-5 text-amber-400">$59 AUD ~</td>
+              <td class="py-4 px-6 font-bold text-emerald-400 bg-cyan-950/20">오픈소스 (MIT)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TECH SPECS ==================== -->
+  <section id="specs" class="py-16 bg-slate-950/60 border-t border-white/5">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <h2 class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Technical Specifications</h2>
+        <p class="text-3xl font-extrabold text-white tracking-tight">기술 사양 및 요구사항</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
+        <div class="p-5 rounded-xl bg-slate-900 border border-white/10">
+          <div class="text-xs text-slate-400 uppercase font-mono mb-1">Architecture</div>
+          <div class="text-lg font-bold text-white mb-2">Tauri 2.0 + Rust</div>
+          <p class="text-xs text-slate-400">WebView2 경량 셸, Tokio Async I/O, Rayon 병렬 정렬</p>
+        </div>
+        <div class="p-5 rounded-xl bg-slate-900 border border-white/10">
+          <div class="text-xs text-slate-400 uppercase font-mono mb-1">Frontend</div>
+          <div class="text-lg font-bold text-white mb-2">React 19 + TS</div>
+          <p class="text-xs text-slate-400">TanStack Virtual 리스트 가상화, Tailwind CSS</p>
+        </div>
+        <div class="p-5 rounded-xl bg-slate-900 border border-white/10">
+          <div class="text-xs text-slate-400 uppercase font-mono mb-1">Supported OS</div>
+          <div class="text-lg font-bold text-white mb-2">Windows 10 / 11</div>
+          <p class="text-xs text-slate-400">x64 아키텍처 지원, 권장 해상도 1920×1080 이상</p>
+        </div>
+        <div class="p-5 rounded-xl bg-slate-900 border border-white/10">
+          <div class="text-xs text-slate-400 uppercase font-mono mb-1">Distribution</div>
+          <div class="text-lg font-bold text-white mb-2">Setup.exe & Portable</div>
+          <p class="text-xs text-slate-400">무설치 단일 실행 파일 및 x64 MSI 패키지</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="py-12 border-t border-white/10 bg-[#070A0F] text-slate-400 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-white font-bold text-sm">Q</div>
+        <span class="text-sm font-bold text-white">QuadCommander</span>
+        <span>— Released under the MIT License</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <a href="https://qc.namo.page" target="_blank" rel="noreferrer" class="hover:text-cyan-400 transition-colors">공식 사이트 (qc.namo.page)</a>
+        <a href="https://github.com/namoman/quad-commander" target="_blank" rel="noreferrer" class="hover:text-white transition-colors">GitHub Repository</a>
+        <a href="docs/05_product_overview_and_landing_spec.md" class="hover:text-white transition-colors">상세 기능 명세서</a>
+        <a href="docs/RELEASE_GUIDE.md" class="hover:text-white transition-colors">배포 가이드</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Theme Switcher for Screenshot Mockup
+    function switchTheme(theme) {
+      const img = document.getElementById('screenshot-img');
+      const title = document.getElementById('preview-title');
+      const fsLink = document.getElementById('fullscreen-link');
+      const btnDark = document.getElementById('btn-theme-dark');
+      const btnLight = document.getElementById('btn-theme-light');
+
+      img.style.opacity = '0';
+
+      setTimeout(() => {
+        if (theme === 'dark') {
+          img.src = 'ref/4_2/screen.png';
+          fsLink.href = 'ref/4_2/screen.png';
+          title.textContent = 'QuadCommander v2.4.0-pro — [4-Split Multi-Workspace Active - Dark Theme]';
+          btnDark.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-brand-600 text-white shadow-sm';
+          btnLight.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        } else {
+          img.src = 'ref/4_1/screen.png';
+          fsLink.href = 'ref/4_1/screen.png';
+          title.textContent = 'QuadCommander v2.4.0-pro — [4-Split Multi-Workspace Active - Light Theme]';
+          btnLight.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-brand-600 text-white shadow-sm';
+          btnDark.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        }
+        img.style.opacity = '1';
+      }, 150);
+    }
+
+    // Menu Definitions Data
+    const menuData = {
+      file: {
+        title: '파일 (File) 메뉴',
+        desc: '탭 및 파일 객체의 기본 라이프사이클을 관리합니다.',
+        items: [
+          { name: '새 탭 열기', key: 'Ctrl+T', desc: '현재 활성 패널에 동일 경로로 새 탭 생성' },
+          { name: '현재 탭 닫기', key: 'Ctrl+W', desc: '현재 활성 탭 닫기 (마지막 탭은 유지)' },
+          { name: '새 폴더 만들기', key: 'F7', desc: '현재 디렉터리에 새 하위 폴더 생성' },
+          { name: '이름 변경', key: 'F2', desc: '선택 파일/폴더 이름 인라인 편집 모달' },
+          { name: '일괄 이름 변경 (Batch)', key: 'Shift+F2', desc: '정규식, 번호 매기기, 치환 다중 이름 변경' },
+          { name: '기본 앱으로 실행', key: 'Enter', desc: 'Windows 연결 프로그램으로 파일 실행' },
+          { name: '파일 등록정보 (속성)', key: 'Alt+Enter', desc: 'Windows 네이티브 파일 속성 대화상자 호출' },
+          { name: '종료', key: 'Alt+F4', desc: '앱 종료' }
+        ]
+      },
+      edit: {
+        title: '편집 (Edit) 메뉴',
+        desc: '선택 항목 클립보드 복사, 경로 추출 및 통합 검색 명령을 실행합니다.',
+        items: [
+          { name: '대상 패널로 복사', key: 'F5 / Ctrl+C', desc: '선택 항목을 마주보는 대상 패널로 복사' },
+          { name: '대상 패널로 이동', key: 'F6 / Ctrl+X', desc: '선택 항목을 대상 패널로 잘라내어 이동' },
+          { name: '파일 전체 경로명 복사', key: 'Ctrl+Alt+F', desc: '선택된 모든 파일의 절대 경로를 클립보드에 복사' },
+          { name: '파일명만 복사', key: 'Ctrl+Alt+A', desc: '경로를 제외한 파일 이름 텍스트만 복사' },
+          { name: '현재 폴더 경로 복사', key: 'Ctrl+Alt+R', desc: '현재 디렉터리 경로명 복사' },
+          { name: '전체 선택 / 해제', key: 'Ctrl+A / Esc', desc: '패널 내 모든 파일 선택 또는 해제' },
+          { name: '선택 반전', key: 'Num *', desc: '현재 선택된 항목과 선택되지 않은 항목 반전' },
+          { name: '명령어 검색 (Command Palette)', key: 'Ctrl+Shift+P', desc: '전체 명령어 및 경로 통합 커맨드 팔레트' }
+        ]
+      },
+      view: {
+        title: '보기 (View) 메뉴',
+        desc: '화면 분할 레이아웃(1~4분할), 패널 토글, 8종 시각 테마를 제어합니다.',
+        items: [
+          { name: '2×2 4분할 보기 (기본)', key: 'Ctrl+4', desc: '4개의 독립 작업 패널 쿼드 뷰 활성화' },
+          { name: '좌우 2분할 보기', key: 'Ctrl+2', desc: '전통적인 듀얼 패널 뷰로 전환' },
+          { name: '단일 창 보기 (1분할)', key: 'Ctrl+1', desc: '선택 패널 전체 화면 단일 뷰' },
+          { name: '분할 비율 50:50 초기화', key: '더블클릭', desc: '십자 스플리터 비율을 정확히 균등 분할로 리셋' },
+          { name: '좌측 폴더트리 사이드바', key: 'Ctrl+B', desc: '즐겨찾기, 내 PC 드라이브, Tailscale 트리 토글' },
+          { name: '우측 파일 미리보기 패널', key: 'Alt+P', desc: '텍스트, HWP/HWPX, 코드, 이미지, 헥사 뷰어' },
+          { name: '숨김 파일 및 폴더 표시', key: 'Alt+7 / Ctrl+H', desc: '숨김 파일/시스템 파일 표시 토글' },
+          { name: '8종 멀티 테마 스킨 전환', key: '스킨 메뉴', desc: 'M-dir, Norton, Win11, Win98, Black 등 전환' }
+        ]
+      },
+      system: {
+        title: '시스템 (System) 메뉴',
+        desc: 'Windows 주요 특수 폴더 및 시스템 도구로 즉시 이동합니다.',
+        items: [
+          { name: '내 PC (This PC)', key: 'Alt+Home', desc: '드라이브별 용량 게이지 바 및 볼륨 목록' },
+          { name: '바탕화면 (Desktop)', key: 'Ctrl+D', desc: '사용자 바탕화면 폴더로 즉시 이동' },
+          { name: '문서 / 사진 / 동영상', key: 'Ctrl+G / Q / O', desc: '각각의 개인화 라이브러리 디렉터리 이동' },
+          { name: '임시 저장 폴더 (Temp)', key: 'Ctrl+P', desc: 'C:\\Windows\\Temp 캐시 폴더 접근' },
+          { name: '휴지통 열기', key: 'Ctrl+B', desc: 'Windows 휴지통 특수 셸 폴더 열기' },
+          { name: 'Windows 터미널 / CMD', key: 'Ctrl+Shift+T', desc: '현재 디렉터리를 작업 경로로 터미널 기동' },
+          { name: '제어판 / 프로그램 추가제거', key: 'Alt+F12 / F11', desc: 'Windows 시스템 제어판 실행' }
+        ]
+      },
+      archive: {
+        title: '압축 (Archive) 메뉴',
+        desc: '고속 ZIP 압축 및 아카이브 즉시 해제 기능을 제공합니다.',
+        items: [
+          { name: '선택 항목 압축 (대상 패널로)', key: 'Ctrl+A', desc: '선택한 파일들을 ZIP으로 묶어 대상 패널에 생성' },
+          { name: '대상 패널로 압축 풀기', key: 'Ctrl+E', desc: '선택된 ZIP 파일의 내용을 대상 패널 디렉터리에 해제' },
+          { name: '현재 폴더에 압축 풀기', key: 'Ctrl+Shift+E', desc: '동일 위치에 ZIP 파일 내용 즉시 압축 해제' }
+        ]
+      },
+      network: {
+        title: '네트워크 (Network) 메뉴',
+        desc: 'Tailscale VPN 노드 자동 감지 및 1-Click UNC 파일 탐색을 지원합니다.',
+        items: [
+          { name: 'Tailscale 기기 목록 브라우징', key: '사이드바', desc: 'Tailscale에 연결된 다른 PC, NAS, 서버 실시간 표시' },
+          { name: 'Tailscale 기기 새로고침', key: 'Ctrl+Shift+T', desc: '네트워크 기기 상태 및 IP/호스트명 재검색' },
+          { name: 'UNC 공유 경로 직접 이동', key: 'Ctrl+L', desc: '\\\\server\\share UNC 경로 즉시 진입' },
+          { name: '네트워크 드라이브 연결 / 해제', key: '도구', desc: 'Windows 네트워크 드라이브 매핑 마법사 연동' }
+        ]
+      },
+      tools: {
+        title: '도구 (Tools) 메뉴',
+        desc: '폴더 비교, 정밀 삭제 및 대용량 배치 처리 유틸리티입니다.',
+        items: [
+          { name: '폴더 내용 비교 (활성 ↔ 대상)', key: 'Ctrl+Alt+C', desc: '두 패널의 신규/상이/동일 파일 실시간 시각적 비교' },
+          { name: '파일 목록 텍스트로 복사', key: '클립보드', desc: '현재 디렉터리의 모든 파일명을 텍스트로 추출' },
+          { name: '휴지통으로 안전 삭제', key: 'Del', desc: 'Windows 휴지통 복구 가능 삭제 (IFileOperation)' },
+          { name: '영구 삭제', key: 'Shift+Del', desc: '복구 불가능한 영구 바이너리 삭제' }
+        ]
+      },
+      help: {
+        title: '도움말 (Help) 메뉴',
+        desc: '단축키 치트시트 및 제품 정보, GitHub 저장소 링크를 제공합니다.',
+        items: [
+          { name: '단축키 안내 (Shortcuts)', key: 'F1', desc: '전체 키보드 단축키 오버레이 치트시트 열기' },
+          { name: 'GitHub 저장소 방문', key: 'Web', desc: '오픈소스 저장소 및 이슈 트래커 방문' },
+          { name: 'QuadCommander 정보 (About)', key: '모달', desc: '엔진 버전, 라이선스, 크레딧 정보 확인' }
+        ]
+      }
+    };
+
+    function selectMenu(menuId) {
+      const data = menuData[menuId];
+      if (!data) return;
+
+      // Update Tab Buttons
+      document.querySelectorAll('.menu-tab-btn').forEach(btn => {
+        btn.className = 'menu-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-white/10';
+      });
+      const activeBtn = document.getElementById('mbtn-' + menuId);
+      if (activeBtn) {
+        activeBtn.className = 'menu-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white';
+      }
+
+      // Render Content
+      const container = document.getElementById('menu-content');
+      let itemsHtml = data.items.map(item => `
+        <div class="p-3.5 rounded-xl bg-slate-950/60 border border-white/5 flex items-center justify-between gap-4 hover:border-cyan-500/30 transition-colors">
+          <div>
+            <div class="text-sm font-bold text-white">${item.name}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${item.desc}</div>
+          </div>
+          <kbd class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-cyan-300 font-mono text-xs shrink-0 shadow-inner">
+            ${item.key}
+          </kbd>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="mb-5 pb-4 border-b border-white/10">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>${data.title}</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-1">${data.desc}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
+    // Default selection
+    selectMenu('file');
+
+    // Sync latest release version & direct download links from GitHub Releases API
+    (async function syncLatestRelease() {
+      try {
+        const res = await fetch('https://api.github.com/repos/namoman/quad-commander-releases/releases/latest', {
+          headers: { 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) return;
+        const release = await res.json();
+        const tag = release.tag_name;
+        if (!tag) return;
+
+        const versionBadge = document.getElementById('landing-version-badge');
+        if (versionBadge) versionBadge.textContent = tag;
+
+        const heroVersion = document.getElementById('landing-hero-version');
+        if (heroVersion) heroVersion.textContent = `Windows 11 탐색기의 한계를 부수다 · ${tag} 최신 릴리즈`;
+
+        const assets = Array.isArray(release.assets) ? release.assets : [];
+        const setupAsset = assets.find(a => /setup.*\.exe$/i.test(a.name));
+        const portableAsset = assets.find(a => /portable.*\.exe$/i.test(a.name));
+
+        const setupBtn = document.getElementById('landing-download-setup');
+        const setupLabel = document.getElementById('landing-setup-label');
+        if (setupBtn && setupAsset?.browser_download_url) {
+          setupBtn.href = setupAsset.browser_download_url;
+        }
+        if (setupLabel) {
+          setupLabel.textContent = `QuadCommander ${tag} 설치형 다운로드`;
+        }
+
+        const headerBtn = document.getElementById('landing-header-download');
+        if (headerBtn && release.html_url) {
+          headerBtn.href = release.html_url;
+        }
+
+        const portableBtn = document.getElementById('landing-download-portable');
+        const portableLabel = document.getElementById('landing-portable-label');
+        if (portableBtn && portableAsset?.browser_download_url) {
+          portableBtn.href = portableAsset.browser_download_url;
+        }
+        if (portableLabel && portableAsset?.size) {
+          const mb = (portableAsset.size / (1024 * 1024)).toFixed(1);
+          portableLabel.textContent = `단일 실행 포터블 (${mb}MB)`;
+        }
+      } catch (err) {
+        // Keep static fallback links on network/rate-limit failure
+      }
+    })();
+  </script>
+</body>
+</html>
